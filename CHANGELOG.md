@@ -5,6 +5,24 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.4] - 2026-08-08
+
+### Added
+
+- First stable PHP implementation under `php/`, matching the JavaScript engine:
+  - Public API `create_matcher(routes, options)` returning a callable matcher
+    with `match(pathname)` returning an associative array with `found`,
+    `pathname`, `route`, `params`, `query`, and `value`.
+  - Options: `query` (bool, default `true`), `strategy` (`auto`/`regex`/`trie`,
+    default `auto`), `dynamic_threshold` (int, default `50`).
+  - Compile/regex/trie strategy layers plus `normalize`, `pattern`, and
+    automatic strategy selection.
+  - Zero third-party dependencies (standard library only); runtime requires
+    PHP 8.0 or newer.
+  - Runnable demo under `php/demo/` and unit tests via `php tests/test_roution.php`.
+- Updated root `README.md` to mark PHP as Stable and document installation,
+  quick start, demo, and testing instructions.
+
 ## [1.0.3] - 2026-07-15
 
 ### Added

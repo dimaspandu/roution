@@ -43,7 +43,7 @@ ROUTION is implemented per language, each as a self-contained module inside its 
 | Go         | `go/`     | Stable      | Full implementation (compile, regex/trie strategies, options). Module path `github.com/dimaspandu/roution`. |
 | Python     | `python/` | Stable      | Full implementation (stdlib `unittest` tests, zero dependencies). Package name `roution`. |
 | Dart       | `dart/`   | Planned     | Scaffold only; not implemented yet.                        |
-| PHP        | `php/`    | Planned     | Scaffold only; not implemented yet.                        |
+| PHP        | `php/`    | Stable      | Full implementation (compile, regex/trie strategies, options). Uses standard PHP regex and associative arrays. |
 | Rust       | `rust/`   | Planned     | Scaffold only; not implemented yet.                        |
 
 Each language folder is independent: it ships its own source, tests, and (where applicable) examples, and has no dependency on the other folders.
@@ -79,6 +79,19 @@ roution/
     tests/            # unittest suite
     demo/             # runnable demo
     pyproject.toml
+  php/                # PHP implementation (stable)
+    src/              # engine source
+      normalize.php
+      pattern.php
+      compile.php
+      matcher.php     # public API (create_matcher)
+      strategy.php
+      result.php
+      strategies/
+        regex.php
+        trie.php
+    tests/            # unit tests
+    demo/             # runnable demo
   README.md
   LICENSE
   CHANGELOG.md
@@ -229,6 +242,29 @@ The result mirrors the JavaScript shape and is returned as a `dict` with the
 keys `found`, `pathname`, `route`, `params` (`dict[str, str]`), `query`
 (`dict[str, str | list[str]]`), and `value` (`any`).
 
+### PHP
+
+```php
+<?php
+
+require_once __DIR__ . "/php/src/matcher.php";
+
+use function Roution\create_matcher;
+
+$matcher = create_matcher([
+    "/"               => "public/index.html",
+    "/about"          => "public/about.html",
+    "/articles/:slug" => "public/articles/[slug].html",
+    "*"               => "public/404.html",
+]);
+
+$result = $matcher("/articles/javascript?page=1");
+```
+
+The result mirrors the JavaScript shape and is returned as an associative array
+with the keys `found`, `pathname`, `route`, `params` (`array<string, string>`),
+`query` (`array<string, string|string[]>`), and `value` (`mixed`).
+
 ## Demo
 
 ### JavaScript
@@ -277,6 +313,16 @@ pathnames.
 ```bash
 cd python
 python examples/basic/main.py
+```
+
+### PHP
+
+A runnable PHP sample is available in `php/demo/`. It builds the same varied
+route collection and prints the matching result for several pathnames.
+
+```bash
+cd php
+php demo/index.php
 ```
 
 ## Route Definitions
@@ -610,6 +656,13 @@ go test ./...
 ```bash
 cd python
 python -m unittest discover -s tests -t .
+```
+
+### PHP
+
+```bash
+cd php
+php tests/test_roution.php
 ```
 
 ## Design Goals
