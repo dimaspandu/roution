@@ -5,6 +5,27 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-03
+
+### Removed
+
+- Go, Dart, and Rust implementations and their folders (`go/`, `dart/`,
+  `rust/`). Go is covered by the standard library `ServeMux`; Dart and Rust had
+  no current need. The reference JavaScript implementation and the Python and
+  PHP ports remain.
+
+### Changed
+
+- Lowered `DYNAMIC_ROUTE_THRESHOLD` from `50` to `20` across the JavaScript,
+  Python, and PHP implementations. Collections with 20 or more dynamic routes
+  now select the trie strategy under `"auto"`, avoiding the regex strategy's
+  linear scan and keeping dynamic-route matching flat as the route count grows.
+- Added a fast path in the regex strategy (`to_match_path` / `_to_match_path`)
+  that reuses the normalized pathname when it already has a leading slash and no
+  trailing slash, removing per-match array and string allocations. Edge cases
+  (missing leading slash, trailing or repeated slashes) still fall back to
+  splitting and rejoining, so matching behavior is unchanged.
+
 ## [1.0.5] - 2026-08-08
 
 ### Added

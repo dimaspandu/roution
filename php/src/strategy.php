@@ -5,7 +5,7 @@ namespace Roution;
 use function Roution\Strategies\create_regex_strategy;
 use function Roution\Strategies\create_trie_strategy;
 
-const DYNAMIC_ROUTE_THRESHOLD = 50;
+const DYNAMIC_ROUTE_THRESHOLD = 20;
 const STRATEGY_AUTO = "auto";
 const STRATEGY_REGEX = "regex";
 const STRATEGY_TRIE = "trie";

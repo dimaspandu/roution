@@ -5,6 +5,13 @@ from roution.normalize import normalize_pathname, split_segments, parse_query
 from roution.result import make_result
 
 
+def _to_match_path(normalized):
+    if normalized.startswith("/"):
+        if len(normalized) == 1 or not normalized.endswith("/"):
+            return normalized
+    return "/" + "/".join(split_segments(normalized))
+
+
 def _build_regex(dynamic_route):
     parts = []
     for index, segment in enumerate(dynamic_route.segments):
@@ -42,10 +49,9 @@ class RegexStrategy:
                 True, normalized, static_hit.route, {}, query, static_hit.value
             )
 
-        segments = split_segments(normalized)
-        reconstructed = "/" + "/".join(segments)
+        path = _to_match_path(normalized)
         for regex, param_names, route, value in self.regex_routes:
-            match = regex.match(reconstructed)
+            match = regex.match(path)
             if match is None:
                 continue
             params = {

@@ -8,7 +8,7 @@ import { createTrieStrategy } from "./strategies/trie.js";
  *
  * @type {number}
  */
-export const DYNAMIC_ROUTE_THRESHOLD = 50;
+export const DYNAMIC_ROUTE_THRESHOLD = 20;
 
 /**
  * @typedef {"auto" | "regex" | "trie"} StrategyName

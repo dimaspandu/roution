@@ -26,6 +26,26 @@ function build_regex(\Roution\DynamicRoute $route): string
 }
 
 /**
+ * Produce the path used for regex matching from a normalized pathname.
+ *
+ * The fast path returns the input unchanged when it already starts with "/"
+ * and has no trailing slash, which is the common case and avoids allocating a
+ * new array and string on every match. Edge cases (missing leading slash,
+ * trailing or repeated slashes) fall back to splitting and rejoining so the
+ * reconstructed path always matches the anchored patterns.
+ */
+function to_match_path(string $normalized): string
+{
+    if ($normalized !== "" && $normalized[0] === "/") {
+        $last = strlen($normalized) - 1;
+        if ($last === 0 || $normalized[$last] !== "/") {
+            return $normalized;
+        }
+    }
+    return "/" . implode("/", split_segments($normalized));
+}
+
+/**
  * Create a matcher strategy backed by regular expressions.
  *
  * Suitable for collections with a moderate number of dynamic routes. Static
@@ -55,11 +75,10 @@ function create_regex_strategy(\Roution\CompiledRoutes $compiled, bool $includeQ
             return make_result(true, $normalized, $staticHit->route, [], $query, $staticHit->value);
         }
 
-        $segments = split_segments($normalized);
-        $reconstructed = "/" . implode("/", $segments);
+        $path = to_match_path($normalized);
 
         foreach ($regexRoutes as $entry) {
-            if (preg_match($entry["regex"], $reconstructed, $matches) === 1) {
+            if (preg_match($entry["regex"], $path, $matches) === 1) {
                 $params = [];
                 foreach ($entry["param_names"] as $index => $name) {
                     $params[$name] = rawurldecode($matches[$index + 1]);

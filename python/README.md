@@ -2,7 +2,7 @@
 
 The Python implementation of ROUTION, a lightweight, runtime-independent route
 resolution engine. It follows the same specification and matching behavior as
-the JavaScript and Go implementations.
+the JavaScript implementation.
 
 ROUTION compiles route definitions into a reusable matcher that resolves
 incoming pathnames and returns structured matching results. It is framework

@@ -4,7 +4,7 @@ from roution.compile import CompiledRoutes
 from roution.strategies.regex import create_regex_strategy
 from roution.strategies.trie import create_trie_strategy
 
-DYNAMIC_ROUTE_THRESHOLD = 50
+DYNAMIC_ROUTE_THRESHOLD = 20
 
 STRATEGY_AUTO = "auto"
 STRATEGY_REGEX = "regex"

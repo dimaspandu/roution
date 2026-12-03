@@ -31,7 +31,7 @@ ROUTION provides a small, focused engine that compiles route definitions once an
 
 Compile once. Match many.
 
-The same matching behavior is shared across every language implementation, so the way routes are defined and resolved stays consistent whether you use JavaScript, Go, or another supported language.
+The same matching behavior is shared across every language implementation, so the way routes are defined and resolved stays consistent whether you use JavaScript, Python, PHP, or another supported language.
 
 ## Language Implementations
 
@@ -40,11 +40,8 @@ ROUTION is implemented per language, each as a self-contained module inside its 
 | Language   | Path      | Status      | Notes                                                      |
 | ---------- | --------- | ----------- | ---------------------------------------------------------- |
 | JavaScript | `js/`     | Stable      | Reference implementation (ESM, zero dependencies).         |
-| Go         | `go/`     | Stable      | Full implementation (compile, regex/trie strategies, options). Module path `github.com/dimaspandu/roution`. |
 | Python     | `python/` | Stable      | Full implementation (stdlib `unittest` tests, zero dependencies). Package name `roution`. |
-| Dart       | `dart/`   | Planned     | Scaffold only; not implemented yet.                        |
 | PHP        | `php/`    | Stable      | Full implementation (compile, regex/trie strategies, options). Uses standard PHP regex and associative arrays. |
-| Rust       | `rust/`   | Planned     | Scaffold only; not implemented yet.                        |
 
 Each language folder is independent: it ships its own source, tests, and (where applicable) examples, and has no dependency on the other folders.
 
@@ -57,16 +54,6 @@ roution/
     tests/            # unit tests (node:test)
     demo/             # runnable demo
     package.json
-  go/                 # Go implementation (stable)
-    normalize.go      # pathname normalization + query parsing
-    pattern.go        # route pattern parsing
-    compile.go        # route compilation
-    matcher.go        # public API (CreateMatcher, Options)
-    strategy.go       # strategy selection
-    regex.go          # regex strategy
-    trie.go           # trie strategy
-    demo/             # runnable demo
-    *_test.go         # unit tests
   python/             # Python implementation (stable)
     roution/          # Python package
       normalize.py
@@ -196,32 +183,6 @@ Returns:
 }
 ```
 
-### Go
-
-```go
-package main
-
-import (
-	roution "github.com/dimaspandu/roution"
-)
-
-func main() {
-	routes := map[string]any{
-		"/":               "public/index.html",
-		"/articles/:slug": "public/articles/[slug].html",
-		"*":               "public/404.html",
-	}
-
-	matcher := roution.CreateMatcher(routes)
-
-	result := matcher.Match("/articles/javascript?page=1")
-	_ = result
-}
-```
-
-The result mirrors the JavaScript shape: `Found`, `Pathname`, `Route`, `Params`
-(`map[string]string`), `Query` (`map[string]any`), and `Value` (`any`).
-
 ### Python
 
 ```python
@@ -294,16 +255,6 @@ const matcher = createMatcher(routes);
 const result = matcher.match("/articles/javascript?page=1");
 ```
 
-### Go
-
-A runnable Go sample is available in `go/demo/`. It builds the same varied route
-collection and prints the matching result for several pathnames.
-
-```bash
-cd go
-go run ./demo
-```
-
 ### Python
 
 A runnable Python sample is available in `python/examples/basic/`. It builds the
@@ -327,7 +278,7 @@ php demo/index.php
 
 ## Route Definitions
 
-Routes are defined as a map where each key is a route pattern and each value is application-defined data. The exact syntax depends on the language (an object literal in JavaScript, a `map` in Go, an associative array in PHP), but the pattern grammar is identical across implementations.
+Routes are defined as a map where each key is a route pattern and each value is application-defined data. The exact syntax depends on the language (an object literal in JavaScript, a `dict` in Python, an associative array in PHP), but the pattern grammar is identical across implementations.
 
 ```javascript
 const routes = {
@@ -611,7 +562,7 @@ The resulting matcher can be reused throughout the lifetime of the application.
 const matcher = createMatcher(routes, {
   query: true,          // include the parsed query in the result (default: true)
   strategy: "auto",     // "auto" (default) | "regex" | "trie"
-  dynamicThreshold: 50  // dynamic route count at/above which "auto" selects trie
+  dynamicThreshold: 20  // dynamic route count at/above which "auto" selects trie
 });
 ```
 
@@ -619,7 +570,7 @@ const matcher = createMatcher(routes, {
 | ----------------- | ------------------------------- | ------- | --------------------------------------------------------------------------- |
 | `query`           | `boolean`                       | `true`  | When `true`, the result includes the parsed `query` object. When `false`, `query` is always `{}`. |
 | `strategy`        | `"auto" \| "regex" \| "trie"`   | `"auto"`| `"auto"` picks based on route count; `"regex"`/`"trie"` force a specific algorithm. |
-| `dynamicThreshold`| `number`                        | `50`    | Dynamic route count at or above which `"auto"` selects the trie strategy.  |
+| `dynamicThreshold`| `number`                        | `20`    | Dynamic route count at or above which `"auto"` selects the trie strategy.  |
 
 ### `match()`
 
@@ -642,13 +593,6 @@ Each language folder ships its own test suite.
 ```bash
 cd js
 npm test
-```
-
-### Go
-
-```bash
-cd go
-go test ./...
 ```
 
 ### Python

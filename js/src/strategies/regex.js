@@ -26,6 +26,28 @@ function buildRegex(route) {
 }
 
 /**
+ * Produce the path used for regex matching from a normalized pathname.
+ *
+ * The fast path returns the input unchanged when it already starts with "/"
+ * and has no trailing slash, which is the common case and avoids allocating a
+ * new array and string on every match. Edge cases (missing leading slash,
+ * trailing or repeated slashes) fall back to splitting and rejoining so the
+ * reconstructed path always matches the anchored patterns.
+ *
+ * @param {string} normalized - The normalized pathname.
+ * @returns {string} The path to match against the compiled regular expressions.
+ */
+function toMatchPath(normalized) {
+  if (normalized.charCodeAt(0) === 47 /* "/" */) {
+    const last = normalized.length - 1;
+    if (last === 0 || normalized.charCodeAt(last) !== 47 /* "/" */) {
+      return normalized;
+    }
+  }
+  return "/" + splitSegments(normalized).join("/");
+}
+
+/**
  * Create a matcher strategy backed by regular expressions.
  *
  * Suitable for collections with a moderate number of dynamic routes. Static
@@ -61,11 +83,10 @@ export function createRegexStrategy(compiled, includeQuery = true) {
         };
       }
 
-      const segments = splitSegments(normalized);
-      const reconstructed = "/" + segments.join("/");
+      const path = toMatchPath(normalized);
 
       for (const entry of regexRoutes) {
-        const match = entry.regex.exec(reconstructed);
+        const match = entry.regex.exec(path);
         if (match) {
           const params = {};
           entry.paramNames.forEach((name, index) => {
